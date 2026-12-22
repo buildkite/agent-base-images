@@ -65,6 +65,9 @@ Hosted toolchain variants preloaded with mise:
 - the Noble and Resolute variants also include a focused GitHub Actions
   compatibility set: Clang, CMake, Ninja, common native-build headers, archive
   tools, and system utilities frequently assumed by workflows
+- the Resolute variant includes [git-credential-ssm](https://github.com/buildkite/git-credential-ssm)
+  for retrieving Git credentials from AWS Systems Manager Parameter Store.
+  The image leaves Git credential configuration to the user.
 
 The exact Node versions are the source of truth in the `-hosted` Dockerfiles and
 track the GitHub runner-image toolsets; Go, Ruby, and Maven resolve to exact

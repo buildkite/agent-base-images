@@ -136,6 +136,24 @@ RUN --mount=type=bind,source=common/install-mise-toolchains.sh,target=/tmp/insta
 RUN --mount=type=bind,source=common/install-docker.sh,target=/tmp/install-docker.sh \
   bash /tmp/install-docker.sh
 
+ARG GIT_CREDENTIAL_SSM_VERSION=0.0.2
+RUN <<BASH
+#!/usr/bin/env bash
+set -eufo pipefail
+
+case "${TARGETARCH}" in
+  amd64) sha256=5308c0ef2bab8de9467f453dd9696a3ddf9b4006b8ff6abbc81bde506790b76a ;;
+  arm64) sha256=c73fb2c2f3dfc73b66f7bbf82ce766e62af7afde185913f1a41cd9e1e3a04832 ;;
+esac
+archive="git-credential-ssm_linux_${TARGETARCH}_v${GIT_CREDENTIAL_SSM_VERSION}.gz"
+curl -fLo "/tmp/${archive}" "https://github.com/buildkite/git-credential-ssm/releases/download/v${GIT_CREDENTIAL_SSM_VERSION}/${archive}"
+echo "${sha256}  /tmp/${archive}" | sha256sum --check
+gzip -dc "/tmp/${archive}" > /usr/local/bin/git-credential-ssm
+chmod 0755 /usr/local/bin/git-credential-ssm
+rm "/tmp/${archive}"
+test "$(git credential-ssm -version)" = "${GIT_CREDENTIAL_SSM_VERSION}"
+BASH
+
 # Common build and system tools available on GitHub-hosted Ubuntu runners.
 # Keep this as the final toolchains layer so its image-size cost is visible.
 RUN --mount=type=cache,target=/var/cache/apt,id=gha-compat-apt-cache-${TARGETARCH},sharing=locked \
